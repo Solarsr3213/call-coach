@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Call Coach</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- TOP BAR: buttons and status lights -->
+  <header class="topbar">
+    <div class="row">
+      <button id="startBtn" class="btn primary">📞 Start call</button>
+      <button id="endBtn" class="btn danger" hidden>⏹ End call</button>
+      <span id="timer" class="timer" hidden>00:00</span>
+      <span class="spacer"></span>
+      <div class="menu-wrap">
+        <button id="testBtn" class="btn ghost" title="Practice without a real call">🧪 Test</button>
+        <div id="testMenu" class="menu" hidden>
+          <button data-test="demo">▶ Play practice call</button>
+          <button data-test="typed">⌨️ Type a conversation</button>
+          <button data-test="audio">🎵 Use an audio file (as the client)</button>
+        </div>
+      </div>
+      <button id="settingsBtn" class="btn ghost" title="Settings">⚙️</button>
+    </div>
+    <div class="row status">
+      <span class="pill" id="pillMe" data-state="off">● Me</span>
+      <span class="pill" id="pillClient" data-state="off">● Client</span>
+      <span class="pill" id="pillAi" data-state="off">● AI</span>
+      <span id="modeTag" class="mode-tag" hidden></span>
+    </div>
+  </header>
+
+  <!-- Messages like errors or "manual mode" -->
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- THE BIG SUGGESTION CARD -->
+  <section id="card" class="card empty" aria-live="polite">
+    <div class="card-empty">Suggestions pop up here when the client raises an objection.</div>
+    <div class="card-body" hidden>
+      <div class="card-head">
+        <span id="cardName" class="card-name"></span>
+        <span id="cardSource" class="badge"></span>
+        <button id="cardClose" class="x" title="Dismiss (Esc)">✕</button>
+      </div>
+      <p id="cardResponse" class="card-response"></p>
+      <p id="cardTip" class="card-tip"></p>
+      <p id="cardCheck" class="card-check" hidden></p>
+      <p id="cardHeard" class="card-heard"></p>
+    </div>
+  </section>
+
+  <!-- Tap an objection yourself if the app missed it -->
+  <details class="quick" id="quickWrap">
+    <summary>Objection buttons (tap if the app missed one)</summary>
+    <div id="quickList" class="chips"></div>
+  </details>
+
+  <!-- LIVE TRANSCRIPT -->
+  <section class="transcript" id="transcript">
+    <div class="transcript-empty" id="transcriptEmpty">
+      Press <b>📞 Start call</b> when you're on a call, or <b>🧪 Test</b> to practice.
+    </div>
+  </section>
+
+  <!-- Typing box for Test ▸ Type a conversation -->
+  <form id="typeBar" class="typebar" hidden>
+    <select id="typeSpeaker" aria-label="Who is speaking">
+      <option value="client">Client</option>
+      <option value="me">Me</option>
+    </select>
+    <input id="typeText" autocomplete="off" placeholder="Type what they say, press Enter" />
+  </form>
+
+  <input type="file" id="audioFile" accept="audio/*" hidden />
+  <audio id="audioPlayer" hidden></audio>
+
+  <!-- CONSENT POP-UP -->
+  <dialog id="consentDlg" class="dlg">
+    <h2>Recording consent</h2>
+    <p class="muted" id="consentNote">Read this to the client before the app starts listening:</p>
+    <blockquote id="consentText"></blockquote>
+    <div class="dlg-buttons stack">
+      <button class="btn primary big" id="consentYes">✅ Client agreed, start listening</button>
+      <button class="btn danger" id="consentNo">❌ Client said no (don't listen or save)</button>
+      <button class="btn ghost" id="consentCancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- SETTINGS POP-UP -->
+  <dialog id="settingsDlg" class="dlg wide">
+    <form method="dialog" id="settingsForm">
+      <h2>Settings</h2>
+      <p id="settingsMsg" class="banner" hidden></p>
+
+      <label>Deepgram API key (speech-to-text, required for live calls)
+        <input type="password" name="deepgramKey" autocomplete="off" placeholder="paste your Deepgram key" />
+      </label>
+
+      <label>Claude API key (optional, for AI suggestions)
+        <input type="password" name="claudeKey" autocomplete="off" placeholder="sk-ant-… (leave blank for free mode)" />
+      </label>
+      <label class="check"><input type="checkbox" name="aiEnabled" /> Use AI suggestions (needs a Claude key, costs a little per call)</label>
+
+      <label>Consent line (read at the start of every call)
+        <textarea name="consentText" rows="3"></textarea>
+      </label>
+
+      <label>My private scripts (same format as rebuttals.md, stays in this browser only)
+        <textarea name="privateScripts" rows="7" placeholder="## Think about it&#10;Triggers: think about it, sleep on it&#10;Response: ...&#10;Tip: ..."></textarea>
+      </label>
+
+      <label>Text size
+        <select name="textSize">
+          <option value="normal">Normal</option>
+          <option value="large">Large</option>
+          <option value="huge">Huge</option>
+        </select>
+      </label>
+
+      <p class="muted small">Keys are saved only in this browser on this computer. They're never put in your GitHub files.</p>
+      <div class="dlg-buttons">
+        <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" id="settingsSave" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- END-OF-CALL POP-UP -->
+  <dialog id="endDlg" class="dlg">
+    <h2 id="endTitle">Call ended</h2>
+    <div id="endBody"></div>
+    <div class="dlg-buttons">
+      <button class="btn ghost" id="endDownload" hidden>⬇ Download transcript</button>
+      <button class="btn primary" id="endClose">Done</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
